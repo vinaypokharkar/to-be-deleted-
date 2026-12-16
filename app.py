@@ -1,4 +1,7 @@
 """Deliberately insecure code to test SAST scanning. Do NOT deploy or reuse."""
+import hashlib
+import random
+import re
 import sqlite3
 import ssl
 import tempfile
@@ -70,6 +73,36 @@ def parse_xml(path: str):
     # python:S2755 - XML external entities enabled (vulnerability, BLOCKER)
     parser = etree.XMLParser(resolve_entities=True, no_network=False)
     return etree.parse(path, parser)
+
+
+def reset_code():
+    # python:S2245 - predictable random generator (security hotspot, MEDIUM)
+    return str(random.randint(100000, 999999))
+
+
+def is_valid_name(name: str):
+    # python:S5852 - regex open to catastrophic backtracking (security hotspot, MEDIUM)
+    return re.match(r"^(a+)+$", name) is not None
+
+
+def hash_password(password: str):
+    # python:S4790 - weak hash algorithm (security hotspot, LOW)
+    return hashlib.md5(password.encode()).hexdigest()
+
+
+def fetch_report():
+    # python:S5332 - clear-text HTTP (security hotspot, LOW)
+    return requests.get("http://reports.insecure.test/latest", timeout=5)
+
+
+def internal_host():
+    # python:S1313 - hard-coded IP address (security hotspot, LOW)
+    return "192.168.12.42"
+
+
+def run_debug_server():
+    # python:S4507 - debug mode enabled (security hotspot, LOW)
+    app.run(debug=True)
 
 
 def add_numbers(a, b):

@@ -1,6 +1,7 @@
 // Deliberately insecure code to test SAST scanning. Do NOT deploy or reuse.
 const childProcess = require('child_process');
 const crypto = require('crypto');
+const http = require('http');
 const https = require('https');
 const tls = require('tls');
 
@@ -62,16 +63,52 @@ function parseXml(xml) {
   return libxmljs.parseXmlString(xml, { noent: true });
 }
 
+function sessionId() {
+  // javascript:S2245 - predictable random generator (security hotspot, MEDIUM)
+  return Math.random().toString(36).slice(2);
+}
+
+function isValidName(name) {
+  // javascript:S5852 - regex open to catastrophic backtracking (security hotspot, MEDIUM)
+  return /^(a+)+$/.test(name);
+}
+
+function calculate(expression) {
+  // javascript:S1523 - dynamic code execution (security hotspot, MEDIUM)
+  return eval(expression);
+}
+
+function hashPassword(value) {
+  // javascript:S4790 - weak hash algorithm (security hotspot, LOW)
+  return crypto.createHash('md5').update(value).digest('hex');
+}
+
+function fetchReport(callback) {
+  // javascript:S5332 - clear-text HTTP (security hotspot, LOW)
+  return http.get('http://reports.insecure.test/latest', callback);
+}
+
+function internalHost() {
+  // javascript:S1313 - hard-coded IP address (security hotspot, LOW)
+  return '192.168.12.42';
+}
+
 module.exports = {
+  calculate,
   connectWithoutHostnameCheck,
   encryptDes,
   encryptEcb,
+  fetchReport,
   findUser,
   generateWeakKey,
   getStatus,
+  hashPassword,
+  internalHost,
+  isValidName,
   legacyConnect,
   parseXml,
   password,
   ping,
   readToken,
+  sessionId,
 };

@@ -8,7 +8,7 @@ The passwords in this repo are fake, but each one is a hard-coded credential exa
 ## Expected findings
 
 The backend only stores CRITICAL/HIGH security or reliability issues and HIGH security hotspots.
-Each finding below is marked with a comment in the code.
+Each finding in this file is marked with a comment in the code.
 
 | File | Rule | Type | Stored severity |
 |------|------|------|-----------------|
@@ -38,4 +38,23 @@ Each finding below is marked with a comment in the code.
 | client.js | javascript:S5659 JWT `none` algorithm | Vulnerability | CRITICAL |
 | client.js | javascript:S2755 XML external entities | Vulnerability | CRITICAL |
 
-About 25 findings expected. No Java on purpose: the scanner skips `.java` files that have no compiled classes.
+About 25 stored findings expected. No Java on purpose: the scanner skips `.java` files that have no compiled classes.
+
+## Medium and low findings
+
+SonarQube should report these 12 hotspots, but the backend should not store them.
+
+| File | Rule | Type | SonarQube priority |
+|------|------|------|--------------------|
+| app.py | python:S2245 predictable random generator | Hotspot | MEDIUM |
+| app.py | python:S5852 regex backtracking | Hotspot | MEDIUM |
+| app.py | python:S4790 MD5 hash | Hotspot | LOW |
+| app.py | python:S5332 clear-text HTTP | Hotspot | LOW |
+| app.py | python:S1313 hard-coded IP address | Hotspot | LOW |
+| app.py | python:S4507 Flask debug mode | Hotspot | LOW |
+| client.js | javascript:S2245 predictable random generator | Hotspot | MEDIUM |
+| client.js | javascript:S5852 regex backtracking | Hotspot | MEDIUM |
+| client.js | javascript:S1523 `eval` | Hotspot | MEDIUM |
+| client.js | javascript:S4790 MD5 hash | Hotspot | LOW |
+| client.js | javascript:S5332 clear-text HTTP | Hotspot | LOW |
+| client.js | javascript:S1313 hard-coded IP address | Hotspot | LOW |
