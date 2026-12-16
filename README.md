@@ -19,8 +19,23 @@ Each finding below is marked with a comment in the code.
 | app.py | python:S5445 `tempfile.mktemp` | Vulnerability | CRITICAL |
 | app.py | python:S5607 `5 + "items"` | Bug | CRITICAL |
 | app.py | python:S930 too many arguments | Bug | CRITICAL |
+| app.py | python:S4502 CSRF protection disabled | Hotspot | HIGH |
+| app.py | python:S5542 AES in ECB mode | Vulnerability | CRITICAL |
+| app.py | python:S5547 DES cipher | Vulnerability | CRITICAL |
+| app.py | python:S4426 1024-bit RSA key | Vulnerability | CRITICAL |
+| app.py | python:S5527 `check_hostname = False` | Vulnerability | CRITICAL |
+| app.py | python:S5659 JWT signature not verified | Vulnerability | CRITICAL |
+| app.py | python:S2755 XML external entities | Vulnerability | CRITICAL |
 | client.js | javascript:S2068 hard-coded password | Hotspot | HIGH |
 | client.js | javascript:S4830 `rejectUnauthorized: false` | Vulnerability | CRITICAL |
 | client.js | javascript:S4423 TLSv1 | Vulnerability | CRITICAL |
+| client.js | javascript:S4721 OS command execution | Hotspot | HIGH |
+| client.js | javascript:S2077 SQL string concatenation | Hotspot | HIGH |
+| client.js | javascript:S5542 AES in ECB mode | Vulnerability | CRITICAL |
+| client.js | javascript:S5547 DES cipher | Vulnerability | CRITICAL |
+| client.js | javascript:S4426 1024-bit RSA key | Vulnerability | CRITICAL |
+| client.js | javascript:S5527 empty `checkServerIdentity` | Vulnerability | CRITICAL |
+| client.js | javascript:S5659 JWT `none` algorithm | Vulnerability | CRITICAL |
+| client.js | javascript:S2755 XML external entities | Vulnerability | CRITICAL |
 
-About 10 findings expected. No Java on purpose: the scanner skips `.java` files that have no compiled classes.
+About 25 findings expected. No Java on purpose: the scanner skips `.java` files that have no compiled classes.
