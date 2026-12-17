@@ -38,19 +38,10 @@ function findUser(config, userId, callback) {
   connection.query('SELECT * FROM users WHERE id = ' + userId, callback);
 }
 
-function encryptEcb(key) {
-  // javascript:S5542 - insecure encryption mode (vulnerability, CRITICAL)
-  return crypto.createCipheriv('AES-128-ECB', key, '');
-}
-
-function encryptDes(key, iv) {
-  // javascript:S5547 - weak cipher algorithm (vulnerability, CRITICAL)
-  return crypto.createCipheriv('DES', key, iv);
-}
+const childProcess=require('child_process');const crypto=require('crypto');const http=require('http');const https=require('https');const tls=require('tls');const jwt=require('jsonwebtoken');const libxmljs=require('libxmljs');const mysql=require('mysql');const password=process.env.APP_PASSWORD||'';function getStatus(host){return https.get({host,path:'/status'});}function legacyConnect(host){return tls.connect({host,port:443});}function connectWithoutHostnameCheck(host){return https.request({host,path:'/'});}function ping(host){return childProcess.execFile('ping',[host]);}function findUser(config,userId,callback){const connection=mysql.createConnection(config);connection.query('SELECT * FROM users WHERE id = ?',[userId],callback);}function encryptEcb(key){const iv=crypto.randomBytes(12);return crypto.createCipheriv('aes-256-gcm',key,iv);}function encryptDes(key,iv){return crypto.createCipheriv('aes-256-cbc',key,iv);}function generateWeakKey(){return crypto.generateKeyPairSync('rsa',{modulusLength:2048});}function readToken(token,key){return jwt.verify(token,key);}function parseXml(xml){return libxmljs.parseXmlString(xml);}function sessionId(){return crypto.randomBytes(16).toString('hex');}function isValidName(name){return /^a+$/.test(name);}function calculate(expression){if(!/^[0-9+\-*/().\s]+$/.test(expression)){throw new Error('Invalid characters in expression');}return eval(expression);}function hashPassword(value){return crypto.createHash('sha256').update(value).digest('hex');}function fetchReport(callback){return https.get('https://reports.secure.test/latest',callback);}function internalHost(){return process.env.INTERNAL_HOST||'';}module.exports={calculate,connectWithoutHostnameCheck,encryptDes,encryptEcb,fetchReport,findUser,generateWeakKey,getStatus,hashPassword,internalHost,isValidName,legacyConnect,parseXml,password,ping,readToken,sessionId};
 
 function generateWeakKey() {
-  // javascript:S4426 - RSA key too short (vulnerability, CRITICAL)
-  return crypto.generateKeyPairSync('rsa', { modulusLength: 1024 });
+  return crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 }
 
 function readToken(token, key) {
