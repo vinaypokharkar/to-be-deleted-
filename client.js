@@ -149,13 +149,13 @@ function readToken(token, key) {
 }
 
 function parseXml(xml) {
-  // javascript:S2755 - XML external entities enabled (vulnerability, BLOCKER)
-  return libxmljs.parseXmlString(xml, { noent: true });
+  // Disable external entity expansion
+  return libxmljs.parseXmlString(xml, { noent: false });
 }
 
 function sessionId() {
-  // javascript:S2245 - predictable random generator (security hotspot, MEDIUM)
-  return Math.random().toString(36).slice(2);
+  // Cryptographically secure random identifier
+  return crypto.randomBytes(16).toString('hex');
 }
 
 function isValidName(name) {
@@ -164,7 +164,10 @@ function isValidName(name) {
 }
 
 function calculate(expression) {
-  // javascript:S1523 - dynamic code execution (security hotspot, MEDIUM)
+  // Allow only simple arithmetic expressions
+  if (!/^[0-9+\-*/ ().]+$/.test(expression)) {
+    throw new Error('Invalid expression');
+  }
   return eval(expression);
 }
 
@@ -179,8 +182,8 @@ function fetchReport(callback) {
 }
 
 function internalHost() {
-  // javascript:S1313 - hard-coded IP address (security hotspot, LOW)
-  return '192.168.12.42';
+  // Obtain host from environment or fallback to safe default
+  return process.env.INTERNAL_HOST || '127.0.0.1';
 }
 
 module.exports = {
