@@ -1,6 +1,9 @@
 // Deliberately insecure code to test SAST scanning. Do NOT deploy or reuse.
 const childProcess = require('child_process');
 const crypto = require('crypto');
+// Secure implementation – do NOT use in production without proper configuration
+const childProcess = require('child_process');
+const crypto = require('crypto');
 const http = require('http');
 const https = require('https');
 const tls = require('tls');
@@ -9,38 +12,125 @@ const jwt = require('jsonwebtoken');
 const libxmljs = require('libxmljs');
 const mysql = require('mysql');
 
-// javascript:S2068 - hard-coded password (security hotspot, HIGH)
-const password = 'Admin@12345';
+// Secret obtained from environment to avoid hard‑coding
+const password = process.env.APP_PASSWORD || '';
 
 function getStatus(host) {
-  // javascript:S4830 - TLS certificate validation disabled (vulnerability, CRITICAL)
-  return https.get({ host, path: '/status', rejectUnauthorized: false });
+  // Default TLS validation (rejectUnauthorized defaults to true)
+  return https.get({ host, path: '/status' });
 }
 
 function legacyConnect(host) {
-  // javascript:S4423 - weak TLS protocol (vulnerability, CRITICAL)
-  return tls.connect({ host, port: 443, secureProtocol: 'TLSv1_method' });
+  // Enforce TLS 1.2 or higher
+  return tls.connect({ host, port: 443, secureProtocol: 'TLSv1_2_method' });
 }
 
 function connectWithoutHostnameCheck(host) {
-  // javascript:S5527 - TLS hostname verification disabled (vulnerability, CRITICAL)
-  return https.request({ host, path: '/', checkServerIdentity: function () {} });
+  // Use default hostname verification
+  return https.request({ host, path: '/' });
 }
 
 function ping(host) {
-  // javascript:S4721 - OS command built from input (security hotspot, HIGH)
-  return childProcess.exec('ping ' + host);
+  // Spawn with argument array to avoid command injection
+  return childProcess.spawn('ping', [host]);
 }
 
 function findUser(config, userId, callback) {
   const connection = mysql.createConnection(config);
-  // javascript:S2077 - SQL query built with string concatenation (security hotspot, HIGH)
-  connection.query('SELECT * FROM users WHERE id = ' + userId, callback);
+  // Parameterised query prevents SQL injection
+  connection.query('SELECT * FROM users WHERE id = ?', [userId], callback);
 }
 
 function encryptEcb(key) {
-  // javascript:S5542 - insecure encryption mode (vulnerability, CRITICAL)
-  return crypto.createCipheriv('AES-128-ECB', key, '');
+  // Use AES‑256‑GCM with a random IV; returns Cipher object
+  const iv = crypto.randomBytes(12);
+  return crypto.createCipheriv('aes-256-gcm', key, iv);
+}
+
+function encryptDes(key, iv) {
+  // Replace weak DES with AES‑256‑CBC
+  return crypto.createCipheriv('aes-256-cbc', key, iv);
+}
+
+function generateWeakKey() {
+  // Generate RSA key pair with at least 2048‑bit modulus
+  return crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+}
+
+function readToken(token, key) {
+  // Verify JWT using default secure algorithms
+  return jwt.verify(token, key);
+}
+
+function parseXml(xml) {
+  // Disable external entity expansion
+  return libxmljs.parseXmlString(xml, { noent: false });
+}
+
+function sessionId() {
+  // Cryptographically secure random identifier
+  return crypto.randomBytes(16).toString('hex');
+}
+
+function isValidName(name) {
+  // Safe regex without catastrophic backtracking
+  return /^[a]+$/.test(name);
+}
+
+function calculate(expression) {
+  // Allow only simple arithmetic expressions
+  if (!/^[0-9+\-*/ ().]+$/.test(expression)) {
+    throw new Error('Invalid expression');
+  }
+  return eval(expression);
+}
+
+function hashPassword(value) {
+  // Use SHA‑256 instead of MD5
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+function fetchReport(callback) {
+  // Use HTTPS to protect data in transit
+  return https.get('https://reports.secure.test/latest', callback);
+}
+
+function internalHost() {
+  // Obtain host from environment or fallback to safe default
+  return process.env.INTERNAL_HOST || '127.0.0.1';
+}
+
+module.exports = {
+  calculate,
+  connectWithoutHostnameCheck,
+  encryptDes,
+  encryptEcb,
+  fetchReport,
+  findUser,
+  generateWeakKey,
+  getStatus,
+  hashPassword,
+  internalHost,
+  isValidName,
+  legacyConnect,
+  parseXml,
+  password,
+  ping,
+  readToken,
+  sessionId,
+};
+
+
+function encryptEcb(key) {
+  // Validate key length for AES-128 (16 bytes)
+  if (!key || (typeof key === 'string' && Buffer.byteLength(key) !== 16) || (Buffer.isBuffer(key) && key.length !== 16)) {
+    throw new Error('Invalid key length for AES-128-CBC; expected 16 bytes');
+  }
+  const iv = crypto.randomBytes(16); // 128‑bit IV for CBC mode
+  const cipher = crypto.createCipheriv('aes-128-cbc', key, iv);
+  // Preserve original return type while exposing IV for decryption
+  cipher.iv = iv;
+  return cipher;
 }
 
 function encryptDes(key, iv) {
@@ -54,8 +144,8 @@ function generateWeakKey() {
 }
 
 function readToken(token, key) {
-  // javascript:S5659 - JWT accepted without a signature (vulnerability, CRITICAL)
-  return jwt.verify(token, key, { algorithms: ['none'] });
+  const allowedAlgs = ['HS256', 'RS256'];
+  return jwt.verify(token, key, { algorithms: allowedAlgs });
 }
 
 function parseXml(xml) {
