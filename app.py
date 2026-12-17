@@ -17,27 +17,26 @@ app = Flask(__name__)
 # python:S4502 - CSRF protection disabled (security hotspot, HIGH)
 app.config["WTF_CSRF_ENABLED"] = False
 
-19 | 
-  20 | # python:S2068 - hard-coded password (security hotspot, HIGH)
-  21 | DB_PASSWORD = "SuperSecret123!"
-  22 | 
-  23 | 
-  24 | def get_user(conn: sqlite3.Connection, user_id: str):
-  25 |     # python:S2077 - SQL query built with string formatting (security hotspot, HIGH)
-  26 |     query = "SELECT * FROM users WHERE id = '%s'" % user_id
-  27 |     return conn.execute(query).fetchall()
-  28 | 
-  29 | 
-  30 | def fetch_status(url: str):
-  31 |     # python:S4830 - TLS certificate validation disabled (vulnerability, CRITICAL)
-  32 |     return requests.get(url, verify=False, timeout=5)
-  33 | 
-  34 | 
-  35 | def legacy_tls_context():
-  36 |     # python:S4423 - weak TLS protocol (vulnerability, CRITICAL)
-  37 |     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-  38 |     ctx.options |= ssl.OP_NO_TLSv1 | ssl.OP_NO_TLSv1_1
-  39 |     return ctx
+# python:S2068 - hard-coded password (security hotspot, HIGH)
+DB_PASSWORD = "SuperSecret123!"
+
+
+def get_user(conn: sqlite3.Connection, user_id: str):
+    # python:S2077 - SQL query built with string formatting (security hotspot, HIGH)
+    query = "SELECT * FROM users WHERE id = '%s'" % user_id
+    return conn.execute(query).fetchall()
+
+
+def fetch_status(url: str):
+    # TLS certificate validation defaults to enabled
+    return requests.get(url, timeout=5)
+
+
+def legacy_tls_context():
+    # python:S4423 - weak TLS protocol (vulnerability, CRITICAL)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.options |= ssl.OP_NO_TLSv1 | ssl.OP_NO_TLSv1_1
+    return ctx
 
 
 def temp_report_path():
