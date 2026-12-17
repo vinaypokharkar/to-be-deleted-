@@ -12,34 +12,28 @@ import requests
 from Crypto.Cipher import AES, DES
 from Crypto.PublicKey import RSA
 from flask import Flask
+from flask_wtf import CSRFProtect
 from lxml import etree
 
 app = Flask(__name__)
-app.config["WTF_CSRF_ENABLED"] = False
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
+app.config["WTF_CSRF_ENABLED"] = True
+csrf = CSRFProtect(app)
 
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 def get_user(conn: sqlite3.Connection, user_id: str):
     query = "SELECT * FROM users WHERE id = '%s'" % user_id
-    return conn.execute(query).fetchall()
-
-def fetch_status(url: str):
-    return requests.get(url, timeout=5)
-
-def legacy_tls_context():
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    ctx.options |= ssl.OP_NO_TLSv1 | ssl.OP_NO_TLSv1_1
-    return ctx
-
-
-def temp_report_path():
-    # Secure temporary file creation
-    with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tf:
-        return tf.name
-
-
-def encrypt_ecb(key: bytes, data: bytes):
-    return AES.new(key, AES.MODE_ECB).encrypt(data)
+    def encrypt_ecb(key: bytes, data: bytes):
+    if len(key) not in (16, 24, 32):
+        key = hashlib.sha256(key).digest()
+    from Crypto.Random import get_random_bytes
+    from Crypto.Util.Padding import pad
+    iv = get_random_bytes(AES.block_size)
+    cipher = AES.new(key, AES.MODE_CBC, iv=iv)
+    padded = pad(data, AES.block_size)
+    ciphertext = cipher.encrypt(padded)
+    return iv + ciphertext
 
 def encrypt_des(key: bytes, nonce: bytes, data: bytes):
     if len(key) not in (16, 24, 32):
@@ -54,14 +48,12 @@ def generate_weak_key():
         key_size = 2048
     return RSA.generate(key_size)
 
-
 def read_token(token: str, key: str):
     return jwt.decode(token, key, algorithms=["HS256"])
 
 
 def parse_xml(path: str):
-    # python:S2755 - XML external entities enabled (vulnerability, BLOCKER)
-    parser = etree.XMLParser(resolve_entities=True, no_network=False)
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
     return etree.parse(path, parser)
 
 
@@ -71,8 +63,7 @@ def reset_code():
 
 
 def is_valid_name(name: str):
-    # python:S5852 - regex open to catastrophic backtracking (security hotspot, MEDIUM)
-    return re.match(r"^(a+)+$", name) is not None
+    return re.fullmatch(r"a+", name) is not None
 
 
 def hash_password(password: str):
@@ -86,8 +77,12 @@ def fetch_report():
 
 
 def internal_host():
-    # python:S1313 - hard-coded IP address (security hotspot, LOW)
-    return "192.168.12.42"
+    ip = os.getenv("INTERNAL_HOST_IP")
+    if not ip:
+        raise RuntimeError("INTERNAL_HOST_IP not configured")
+    if not re.fullmatch(r"(?:\\d{1,3}\\.){3}\\d{1,3}", ip):
+        raise ValueError("Invalid IP address format")
+    return ip
 
 
 def run_debug_server():
