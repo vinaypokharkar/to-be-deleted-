@@ -11,43 +11,43 @@ import requests
 from Crypto.Cipher import AES, DES
 from Crypto.PublicKey import RSA
 from flask import Flask
-from lxml import etree
-
-app = Flask(__name__)
-# python:S4502 - CSRF protection disabled (security hotspot, HIGH)
-app.config["WTF_CSRF_ENABLED"] = False
-
-# python:S2068 - hard-coded password (security hotspot, HIGH)
-DB_PASSWORD = "SuperSecret123!"
-
-
-def get_user(conn: sqlite3.Connection, user_id: str):
-    # python:S2077 - SQL query built with string formatting (security hotspot, HIGH)
-    query = "SELECT * FROM users WHERE id = '%s'" % user_id
-    return conn.execute(query).fetchall()
-
-
-def fetch_status(url: str):
-    # python:S4830 - TLS certificate validation disabled (vulnerability, CRITICAL)
-    return requests.get(url, verify=False, timeout=5)
-
-
-def legacy_tls_context():
-    # python:S4423 - weak TLS protocol (vulnerability, CRITICAL)
-    return ssl.SSLContext(ssl.PROTOCOL_TLSv1)
-
-
-def temp_report_path():
-    # python:S5445 - insecure temporary file (vulnerability, CRITICAL)
-    return tempfile.mktemp(suffix=".csv")
-
-
-def encrypt_ecb(key: bytes, data: bytes):
-    # python:S5542 - insecure encryption mode (vulnerability, CRITICAL)
-    return AES.new(key, AES.MODE_ECB).encrypt(data)
-
-
-def encrypt_des(key: bytes, nonce: bytes, data: bytes):
+14 | from lxml import etree
+  15 | 
+  16 | app = Flask(__name__)
+  17 | # python:S4502 - CSRF protection disabled (security hotspot, HIGH)
+  18 | app.config["WTF_CSRF_ENABLED"] = False
+  19 | 
+  20 | # python:S2068 - hard-coded password (security hotspot, HIGH)
+  21 | DB_PASSWORD = "SuperSecret123!"
+  22 | 
+  23 | 
+  24 | def get_user(conn: sqlite3.Connection, user_id: str):
+  25 |     # python:S2077 - SQL query built with string formatting (security hotspot, HIGH)
+  26 |     query = "SELECT * FROM users WHERE id = '%s'" % user_id
+  27 |     return conn.execute(query).fetchall()
+  28 | 
+  29 | 
+  30 | def fetch_status(url: str):
+  31 |     # python:S4830 - TLS certificate validation disabled (vulnerability, CRITICAL)
+  32 |     return requests.get(url, timeout=5)
+  33 | 
+  34 | 
+  35 | def legacy_tls_context():
+  36 |     # python:S4423 - weak TLS protocol (vulnerability, CRITICAL)
+  37 |     return ssl.SSLContext(ssl.PROTOCOL_TLSv1)
+  38 | 
+  39 | 
+  40 | def temp_report_path():
+  41 |     # python:S5445 - insecure temporary file (vulnerability, CRITICAL)
+  42 |     return tempfile.mktemp(suffix=".csv")
+  43 | 
+  44 | 
+  45 | def encrypt_ecb(key: bytes, data: bytes):
+  46 |     # python:S5542 - insecure encryption mode (vulnerability, CRITICAL)
+  47 |     return AES.new(key, AES.MODE_ECB).encrypt(data)
+  48 | 
+  49 | 
+  50 | def encrypt_des(key: bytes, nonce: bytes, data: bytes):
     # python:S5547 - weak cipher algorithm (vulnerability, CRITICAL)
     return DES.new(key, DES.MODE_CTR, nonce=nonce).encrypt(data)
 
