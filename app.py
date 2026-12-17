@@ -41,25 +41,18 @@ def temp_report_path():
 def encrypt_ecb(key: bytes, data: bytes):
     return AES.new(key, AES.MODE_ECB).encrypt(data)
 
-
 def encrypt_des(key: bytes, nonce: bytes, data: bytes):
-    # Use AES‑GCM instead of DES‑CTR for strong, authenticated encryption
-    # Ensure key length is valid for AES (16, 24, 32 bytes); derive if necessary
     if len(key) not in (16, 24, 32):
         key = hashlib.sha256(key).digest()
     cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
     ciphertext, tag = cipher.encrypt_and_digest(data)
     return ciphertext + tag
 
-
 def generate_weak_key():
-    # python:S4426 - RSA key too short (vulnerability, CRITICAL)
-    return RSA.generate(1024)
-
-
-def context_without_hostname_check():
-    context = ssl.create_default_context()
-    return context
+    key_size = int(os.getenv("RSA_KEY_SIZE", "2048"))
+    if key_size < 2048:
+        key_size = 2048
+    return RSA.generate(key_size)
 
 
 def read_token(token: str, key: str):
