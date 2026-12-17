@@ -78,11 +78,61 @@ function isValidName(name) {
 }
 
 function calculate(expression) {
-  // Allow only simple arithmetic expressions
   if (!/^[0-9+\-*/ ().]+$/.test(expression)) {
     throw new Error('Invalid expression');
   }
-  return eval(expression);
+  const tokens = expression.match(/[\d.]+|[+\-*/()]/g);
+  if (!tokens) throw new Error('Invalid expression');
+  const outputQueue = [];
+  const operatorStack = [];
+  const precedence = { '+': 1, '-': 1, '*': 2, '/': 2 };
+  const associativity = { '+': 'L', '-': 'L', '*': 'L', '/': 'L' };
+  for (const token of tokens) {
+    if (!isNaN(token)) {
+      outputQueue.push(parseFloat(token));
+    } else if (token in precedence) {
+      while (operatorStack.length) {
+        const o2 = operatorStack[operatorStack.length - 1];
+        if (o2 in precedence && ((associativity[token] === 'L' && precedence[token] <= precedence[o2]) || (associativity[token] === 'R' && precedence[token] < precedence[o2]))) {
+          outputQueue.push(operatorStack.pop());
+        } else break;
+      }
+      operatorStack.push(token);
+    } else if (token === '(') {
+      operatorStack.push(token);
+    } else if (token === ')') {
+      while (operatorStack.length && operatorStack[operatorStack.length - 1] !== '(') {
+        outputQueue.push(operatorStack.pop());
+      }
+      if (!operatorStack.length) throw new Error('Mismatched parentheses');
+      operatorStack.pop();
+    }
+  }
+  while (operatorStack.length) {
+    const op = operatorStack.pop();
+    if (op === '(' || op === ')') throw new Error('Mismatched parentheses');
+    outputQueue.push(op);
+  }
+  const stack = [];
+  for (const token of outputQueue) {
+    if (typeof token === 'number') {
+      stack.push(token);
+    } else {
+      const b = stack.pop();
+      const a = stack.pop();
+      let result;
+      switch (token) {
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
+        case '/': result = a / b; break;
+        default: throw new Error('Unsupported operator');
+      }
+      stack.push(result);
+    }
+  }
+  if (stack.length !== 1) throw new Error('Invalid expression');
+  return stack[0];
 }
 
 function hashPassword(value) {
@@ -138,10 +188,7 @@ function encryptDes(key, iv) {
   return crypto.createCipheriv('DES', key, iv);
 }
 
-function generateWeakKey() {
-  // javascript:S4426 - RSA key too short (vulnerability, CRITICAL)
-  return crypto.generateKeyPairSync('rsa', { modulusLength: 1024 });
-}
+function generateWeakKey(){return crypto.generateKeyPairSync('rsa',{modulusLength:2048});}
 
 function readToken(token, key) {
   const allowedAlgs = ['HS256', 'RS256'];
@@ -159,8 +206,7 @@ function sessionId() {
 }
 
 function isValidName(name) {
-  // javascript:S5852 - regex open to catastrophic backtracking (security hotspot, MEDIUM)
-  return /^(a+)+$/.test(name);
+  return /^a+$/.test(name);
 }
 
 function calculate(expression) {
