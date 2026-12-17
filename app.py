@@ -1,5 +1,6 @@
 """Deliberately insecure code to test SAST scanning. Do NOT deploy or reuse."""
 import hashlib
+import os
 import random
 import re
 import sqlite3
@@ -14,26 +15,18 @@ from flask import Flask
 from lxml import etree
 
 app = Flask(__name__)
-# python:S4502 - CSRF protection disabled (security hotspot, HIGH)
 app.config["WTF_CSRF_ENABLED"] = False
 
-# python:S2068 - hard-coded password (security hotspot, HIGH)
-DB_PASSWORD = "SuperSecret123!"
-
+DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 def get_user(conn: sqlite3.Connection, user_id: str):
-    # python:S2077 - SQL query built with string formatting (security hotspot, HIGH)
     query = "SELECT * FROM users WHERE id = '%s'" % user_id
     return conn.execute(query).fetchall()
 
-
 def fetch_status(url: str):
-    # TLS certificate validation defaults to enabled
     return requests.get(url, timeout=5)
 
-
 def legacy_tls_context():
-    # python:S4423 - weak TLS protocol (vulnerability, CRITICAL)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.options |= ssl.OP_NO_TLSv1 | ssl.OP_NO_TLSv1_1
     return ctx
