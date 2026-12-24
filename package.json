@@ -1,0 +1,13 @@
+{
+  "name": "scan-test-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Old, vulnerable versions on purpose. Do not install.",
+  "dependencies": {
+    "axios": "0.21.0",
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15",
+    "minimist": "1.2.0",
+    "node-forge": "0.9.0"
+  }
+}

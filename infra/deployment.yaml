@@ -1,0 +1,22 @@
+# Misconfigured on purpose for the IaC scan. Do not apply.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insecure
+spec:
+  selector:
+    matchLabels:
+      app: insecure
+  template:
+    metadata:
+      labels:
+        app: insecure
+    spec:
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: app
+          image: nginx:latest
+          securityContext:
+            privileged: true
+            runAsUser: 0

@@ -58,3 +58,19 @@ SonarQube should report these 12 hotspots, but the backend should not store them
 | client.js | javascript:S4790 MD5 hash | Hotspot | LOW |
 | client.js | javascript:S5332 clear-text HTTP | Hotspot | LOW |
 | client.js | javascript:S1313 hard-coded IP address | Hotspot | LOW |
+
+## Samples for the other scans
+
+All credentials are made up and were never valid. Do not install the packages, build the image or apply the
+infrastructure files. Results measured on 2026-12-24:
+
+| Scan | Files | Expected result |
+|------|-------|-----------------|
+| SCA | package.json, package-lock.json, requirements.txt | About 166 findings; grows as new advisories are published |
+| SBOM | the same files | 16 components |
+| CBOM | crypto_sample.js, app.py, client.js, fake_private_key.pem | 31 components, including 3DES, DES, MD5, SHA-1 and RSA-1024 |
+| AIBOM | ai_sample.py | 3 models and the OpenAI API service |
+| IaC | infra/ | 57 findings, all shown as unrated |
+| Secrets | config.env, fake_private_key.pem | 4 findings |
+
+DAST scans a running website, so nothing in this repo can trigger it. The new files can also add SAST findings.
