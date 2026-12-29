@@ -77,12 +77,12 @@ function isValidName(name) {
   return /^[a]+$/.test(name);
 }
 
-function calculate(expression) {
-  if (!/^[0-9+\-*/ ().]+$/.test(expression)) {
-    throw new Error('Invalid expression');
-  }
-  const tokens = expression.match(/[\d.]+|[+\-*/()]/g);
-  if (!tokens) throw new Error('Invalid expression');
+function tokenize(expression) {
+  const tokenRegex = /[\d.]+|[+\-*/()]/g;
+  return expression.match(tokenRegex) || [];
+}
+
+function shuntingYard(tokens) {
   const outputQueue = [];
   const operatorStack = [];
   const precedence = { '+': 1, '-': 1, '*': 2, '/': 2 };
@@ -95,7 +95,78 @@ function calculate(expression) {
         const o2 = operatorStack[operatorStack.length - 1];
         if (o2 in precedence && ((associativity[token] === 'L' && precedence[token] <= precedence[o2]) || (associativity[token] === 'R' && precedence[token] < precedence[o2]))) {
           outputQueue.push(operatorStack.pop());
-        } else break;
+        } else {
+          break;
+        }
+      }
+      operatorStack.push(token);
+    } else if (token === '(') {
+      operatorStack.push(token);
+    } else if (token === ')') {
+      while (operatorStack.length && operatorStack[operatorStack.length - 1] !== '(') {
+        outputQueue.push(operatorStack.pop());
+      }
+      if (!operatorStack.length) {
+        throw new Error('Mismatched parentheses');
+      }
+      operatorStack.pop();
+    }
+  }
+  while (operatorStack.length) {
+    const op = operatorStack.pop();
+    if (op === '(' || op === ')') {
+      throw new Error('Mismatched parentheses');
+    }
+    outputQueue.push(op);
+  }
+  return outputQueue;
+}
+
+function evaluateRPN(queue) {
+  const stack = [];
+  for (const token of queue) {
+    if (typeof token === 'number') {
+      stack.push(token);
+    } else {
+      const b = stack.pop();
+      const a = stack.pop();
+      let result;
+      switch (token) {
+        case '+':
+          result = a + b;
+          break;
+        case '-':
+          result = a - b;
+          break;
+        case '*':
+          result = a * b;
+          break;
+        case '/':
+          result = a / b;
+          break;
+        default:
+          throw new Error('Unsupported operator');
+      }
+      stack.push(result);
+    }
+  }
+  if (stack.length !== 1) {
+    throw new Error('Invalid expression');
+  }
+  return stack[0];
+}
+
+function calculate(expression) {
+  if (!/^[0-9+\-*/ ().]+$/.test(expression)) {
+    throw new Error('Invalid expression');
+  }
+  const tokens = tokenize(expression);
+  if (!tokens.length) {
+    throw new Error('Invalid expression');
+  }
+  const rpn = shuntingYard(tokens);
+  return evaluateRPN(rpn);
+}
       }
       operatorStack.push(token);
     } else if (token === '(') {
