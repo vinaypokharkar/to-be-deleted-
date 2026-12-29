@@ -5,7 +5,8 @@ resource "aws_s3_bucket" "public" {
 
 resource "aws_s3_bucket_acl" "public" {
   bucket = aws_s3_bucket.public.id
-  acl    = "public-read-write"
+    acl    = "private"
+
 }
 
 resource "aws_security_group" "open" {
@@ -31,8 +32,9 @@ resource "aws_db_instance" "db" {
 
 resource "aws_iam_policy" "admin" {
   name = "allow-everything"
-  policy = jsonencode({
+    policy = jsonencode({
     Version   = "2012-10-17"
-    Statement = [{ Effect = "Allow", Action = "*", Resource = "*" }]
+    Statement = [{ Effect = "Allow", Action = ["ec2:DescribeInstances"], Resource = "*" }]
   })
+
 }
