@@ -17,7 +17,7 @@ from lxml import etree
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
-app.config["WTF_CSRF_ENABLED"] = True
+app.config["WTF_CSRF_ENABLED"] = True\nssl._create_default_https_context = ssl.create_default_context
 csrf = CSRFProtect(app)
 
 DB_PASSWORD = os.getenv("DB_PASSWORD")
