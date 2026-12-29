@@ -3,4 +3,5 @@ FROM ubuntu:latest
 ADD https://example.com/install.sh /install.sh
 RUN chmod 777 /install.sh
 EXPOSE 22
+USER nobody
 CMD ["/bin/bash"]
