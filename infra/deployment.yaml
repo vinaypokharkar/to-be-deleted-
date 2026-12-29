@@ -12,7 +12,7 @@ spec:
       labels:
         app: insecure
     spec:
-      hostNetwork: true
+            hostNetwork: false
       hostPID: true
       containers:
         - name: app
