@@ -28,6 +28,7 @@ resource "aws_db_instance" "db" {
   publicly_accessible = true
   storage_encrypted   = false
   skip_final_snapshot = true
+  enabled_cloudwatch_logs_exports = ["error","slowquery"]
 }
 
 resource "aws_iam_policy" "admin" {
